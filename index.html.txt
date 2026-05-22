@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+    <title>Quiniela Mundial Grupal</title>
+    <!-- Configuración para App Móvil -->
+    <meta name="theme-color" content="#2c3e50" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="manifest" href="manifest.json" />
+    
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            margin: 0;
+            padding: 15px;
+            background-color: #f0f3f5;
+            color: #333;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            background: #fff;
+            padding: 15px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+        h1, h2, h3 { text-align: center; color: #2c3e50; margin-top: 5px; }
+        
+        .seccion-usuarios {
+            background-color: #ebf5fb;
+            border: 1px solid #a9cce3;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+        .selector-bloque { display: flex; width: 100%; gap: 8px; align-items: center; }
+        select.usuario-select, input.usuario-input {
+            flex: 1;
+            padding: 10px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 1rem;
+            background: white;
+        }
+
+        .notificacion-mensaje {
+            background-color: #2c3e50;
+            color: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+            align-items: center;
+            justify-content: space-between;
+            border-left: 6px solid #e67e22;
+        }
+        .btn-cerrar-notif { background: none; border: none; color: white; font-weight: bold; font-size: 1.2rem; }
+
+        .panel-admin {
+            background-color: #fdf2e9;
+            border: 2px dashed #e67e22;
+            padding: 12px;
+            margin-bottom: 25px;
+            border-radius: 8px;
+        }
+        .form-admin-grupo { display: flex; gap: 8px; flex-direction: column; }
+        .form-admin-grupo input, .form-admin-grupo select { padding: 10px; border: 1px solid #ccc; border-radius: 6px; font-size: 1rem; }
+        .admin-row { display: flex; gap: 5px; align-items: center; }
+
+        .contenedor-pestanas {
+            display: flex;
+            gap: 5px;
+            border-bottom: 2px solid #ddd;
+            margin-bottom: 15px;
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+        .pestana {
+            padding: 10px 15px;
+            cursor: pointer;
+            background-color: #e0e0e0;
+            border: none;
+            border-radius: 8px 8px 0 0;
+            font-weight: bold;
+            color: #555;
+            white-space: nowrap;
+        }
+        .pestana.activa { background-color: #2c3e50; color: white; }
+        .contenido-fase { display: none; }
+        .contenido-fase.activa { display: block; }
+
+        .progreso-contenedor { background-color: #e0e0e0; border-radius: 8px; height: 20px; margin-bottom: 15px; overflow: hidden; display: none; }
+        .barra-progreso { background-color: #2ecc71; height: 100%; width: 0%; transition: width 0.3s; text-align: center; color: white; font-weight: bold; font-size: 0.8rem; line-height: 20px; }
+
+        .partido-bloque { border-bottom: 1px solid #eee; padding: 15px 0; }
+        .partido-inputs { display: flex; justify-content: space-between; align-items: center; gap: 5px; }
+        .equipo { width: 32%; font-weight: 600; font-size: 0.95rem; }
+        .marcador-real-info { font-size: 0.8rem; color: #7f8c8d; text-align: center; margin-top: 4px; }
+        select.pred { width: 60px; padding: 8px; text-align: center; border: 2px solid #ccc; border-radius: 6px; font-size: 1rem; background: white; }
+        
+        select.acierto-exacto { border-color: #2ecc71; background-color: #e8f8f5; }
+        select.acierto-tendencia { border-color: #f1c40f; background-color: #fefde8; }
+        select.fallo { border-color: #e74c3c; background-color: #fdedec; }
+
+        .btn-eliminar { background: none; border: none; color: #e74c3c; font-size: 1.2rem; cursor: pointer; padding: 5px; }
+
+        .botones-grupo { display: flex; gap: 10px; margin-top: 20px; }
+        button.accion, button.btn-admin { padding: 12px; color: white; border: none; border-radius: 6px; font-size: 1rem; cursor: pointer; font-weight: bold; width: 100%; }
+        .btn-calcular { background-color: #3498db; }
+        .btn-limpiar { background-color: #95a5a6; width: 35%; }
+        .btn-admin { background-color: #e67e22; margin-top: 5px; }
+        
+        .tabla-ranking { width: 100%; border-collapse: collapse; margin-top: 15px; background: #fafafa; border-radius: 8px; overflow: hidden; }
+        .tabla-ranking th, .tabla-ranking td { padding: 12px 10px; text-align: left; border-bottom: 1px solid #ddd; }
+        .tabla-ranking th { background-color: #2c3e50; color: white; font-size: 0.9rem; }
+        .fila-usuario-activa { background-color: #d4efdf; font-weight: bold; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🏆 Quiniela Mobile</h1>
+
+    <div class="notificacion-mensaje" id="notificacionMensaje">
+        <span id="textoNotificacion">🔔 ¡Jornada finalizada!</span>
+        <button class="btn-cerrar-notif" onclick="cerrarNotificacion()">×</button>
+    </div>
+
+    <div class="seccion-usuarios">
+        <div class="selector-bloque">
+            <select id="selectUsuarioActual" class="usuario-select" onchange="cambiarDeJugador(this.value)"></select>
+        </div>
+        <div class="selector-bloque">
+            <input type="text" id="nuevoUsuarioNombre" class="usuario-input" placeholder="Nuevo jugador...">
+            <button type="button" class="btn-admin" style="background-color: #2ecc71; margin:0; width:auto;" onclick="agregarNuevoJugador()">+ Añadir</button>
+        </div>
+    </div>
+    
+    <div class="panel-admin">
+        <h3>⚙️ Panel Admin</h3>
+        <div class="form-admin-grupo">
+            <select id="adminFase">
+                <option value="1. Fase de Grupos">Fase de Grupos</option>
+                <option value="2. Octavos de Final">Octavos de Final</option>
+                <option value="3. Gran Final">Gran Final</option>
+            </select>
+            <div class="admin-row">
+                <input type="text" id="adminLocal" placeholder="Local" style="flex:2;">
+                <select id="adminGolesLocal" class="goles-select"></select>
+                <span>vs</span>
+                <select id="adminGolesVisitante" class="goles-select"></select>
+                <input type="text" id="adminVisitante" placeholder="Visita" style="flex:2;">
+            </div>
+            <button type="button" class="btn-admin" onclick="crearNuevoPartido()">Agregar Partido</button>
+            <button type="button" class="btn-admin" style="background-color: #d35400;" onclick="notificarFinJornada()">📢 Cerrar Jornada</button>
+        </div>
+    </div>
+
+    <div class="progreso-contenedor" id="progresoContenedor"><div class="barra-progreso" id="barraProgreso">0%</div></div>
+    <div class="contenedor-pestanas" id="contenedorPestanas"></div>
+
+    <form id="formularioQuiniela">
+        <div id="contenedorContenidos"></div>
+        <div class="botones-grupo">
+            <button type="button" class="accion btn-calcular" onclick="guardarYCalcularUsuarioActual()">Guardar Pronósticos</button>
+            <button type="button" class="btn-limpiar" onclick="limpiarTodoElSistema()">Reset</button>
+        </div>
+    </form>
+
+    <h3>📊 Posiciones del Grupo</h3>
+    <table class="tabla-ranking">
+        <thead>
+            <tr>
+                <th>Pos</th>
+                <th>Jugador</th>
+                <th>Pts</th>
+            </tr>
+        </thead>
+        <tbody id="cuerpoRanking"></tbody>
+    </table>
+</div>
+
+<script>
+// El mismo motor lógico JavaScript que estructuramos previamente
+const partidosPorDefecto = [
+    { id: "m1", fase: "1. Fase de Grupos", local: "Brasil", visitante: "Francia", realLocal: 2, realVisitante: 1 },
+    { id: "m2", fase: "1. Fase de Grupos", local: "Argentina", visitante: "España", realLocal: 1, realVisitante: 1 },
+    { id: "m3", fase: "2. Octavos de Final", local: "Portugal", visitante: "Países Bajos", realLocal: 3, realVisitante: 2 }
+];
+
+let baseJugadores = {
+    "Jugador 1": { puntos: 0, respuestas: {} },
+    "Jugador 2": { puntos: 0, respuestas: {} }
+};
+
+let usuarioActivo = "Jugador 1";
+let faseActivaActual = "1. Fase de Grupos";
+
+document.addEventListener("DOMContentLoaded", () => {
+    poblarGolesAdmin();
+    if(localStorage.getItem('quinielaBaseJugadores')) baseJugadores = JSON.parse(localStorage.getItem('quinielaBaseJugadores'));
+    if(localStorage.getItem('quinielaUsuarioActivo')) usuarioActivo = localStorage.getItem('quinielaUsuarioActivo');
+    actualizarSelectorUsuarios();
+    inicializarEstructuraFases();
+    renderizarRankingGrupo();
+    cargarPrediccionesDeUsuarioActual();
+    
+    // REGISTRO DEL SERVICE WORKER PARA HACERLO APP
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('sw.js').catch(err => console.log("SW err", err));
+    }
+});
+
+function poblarGolesAdmin() {
+    document.querySelectorAll('.goles-select').forEach(select => {
+        for (let i = 0; i <= 9; i++) {
+            let opt = document.createElement('option'); opt.value = i; opt.textContent = i;
+            select.appendChild(opt);
+        }
+    });
+}
+
+function actualizarSelectorUsuarios() {
